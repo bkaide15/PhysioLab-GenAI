@@ -1,0 +1,1020 @@
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+							<style>
+								body {
+									background-color: white; /* Ensure the iframe has a white background */
+								}
+
+								:root {
+  --bg: #f5f7fb;
+  --panel: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --primary: #ab0520;      /* Arizona Red */
+  --navy: #0c234b;         /* Arizona Blue */
+  --stimulus: #f59e0b;
+  --organ: #3b82f6;
+  --hormone: #8b5cf6;
+  --effect: #10b981;
+  --inhibit: #dc2626;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.site-header {
+  background: var(--navy);
+  color: #fff;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.site-header h1 { margin: 0; font-size: 1.5rem; }
+nav { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+.tab-btn {
+  background: transparent;
+  color: #fff;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.tab-btn:hover, .tab-btn:focus-visible { background: rgba(255,255,255,0.15); }
+.tab-btn.active { background: var(--primary); }
+
+main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+.tab { display: none; }
+.tab.active { display: block; }
+
+.hero { text-align: center; padding: 2rem 1rem; }
+.hero h2 { font-size: 2rem; margin-bottom: 0.5rem; color: var(--navy); }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+.feature-card, .panel {
+  background: var(--panel);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.feature-card { cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+.feature-card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
+.disclaimer { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 2rem; }
+
+.toolbar {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 0.75rem; margin-bottom: 1rem;
+}
+select, input[type="number"] {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+.btn {
+  background: var(--primary); color: #fff; border: none;
+  padding: 0.55rem 1.1rem; border-radius: 8px; cursor: pointer; font-size: 1rem;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn-secondary { background: #6b7280; }
+.btn-right { background: var(--effect); }
+.btn-wrong { background: var(--inhibit); }
+
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--muted); }
+.dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; margin-left: 0.5rem; }
+.dot.stimulus { background: var(--stimulus); }
+.dot.organ { background: var(--organ); }
+.dot.hormone { background: var(--hormone); }
+.dot.effect { background: var(--effect); }
+.line { width: 22px; height: 3px; display: inline-block; margin-left: 0.5rem; }
+.line.stim { background: #374151; }
+.line.inhib { background: var(--inhibit); }
+
+.pathway-layout { display: grid; grid-template-columns: 1fr 320px; gap: 1rem; }
+#cy {
+  height: 600px; background: var(--panel);
+  border-radius: var(--radius); box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+#node-info { background: var(--panel); border-radius: var(--radius); padding: 1.25rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+#node-info h3 { margin-top: 0; color: var(--navy); }
+.hint { color: var(--muted); font-size: 0.85rem; }
+
+.model-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1rem; }
+canvas { width: 100%; height: auto; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; }
+.controls { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
+.controls label { display: flex; flex-direction: column; gap: 0.25rem; }
+.controls label.checkbox { flex-direction: row; align-items: center; gap: 0.5rem; }
+.readout {
+  margin-top: 1rem; padding: 0.9rem; background: #f0f4ff;
+  border-left: 4px solid var(--navy); border-radius: 6px;
+}
+
+.flashcard-area { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.flashcard { width: min(560px, 100%); height: 300px; perspective: 1000px; cursor: pointer; outline: none; }
+.flashcard-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s; transform-style: preserve-3d; }
+.flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+.flashcard-front, .flashcard-back {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 1.5rem; border-radius: var(--radius); font-size: 1.25rem;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+}
+.flashcard-front { background: var(--navy); color: #fff; font-weight: 600; }
+.flashcard-back { background: #fff; transform: rotateY(180deg); font-size: 1.05rem; }
+.flashcard:focus-visible .flashcard-inner { outline: 3px solid var(--stimulus); border-radius: var(--radius); }
+.fc-buttons { display: flex; gap: 1rem; }
+.box-stats { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
+.box-pill { background: #fff; border-radius: 999px; padding: 0.3rem 0.8rem; font-size: 0.85rem; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+.quiz-panel { max-width: 760px; margin: 0 auto; }
+.quiz-progress { color: var(--muted); font-size: 0.9rem; }
+.quiz-options { display: flex; flex-direction: column; gap: 0.6rem; margin: 1rem 0; }
+.quiz-option {
+  text-align: left; padding: 0.8rem 1rem; border: 2px solid #e5e7eb;
+  border-radius: 8px; background: #fff; cursor: pointer; font-size: 1rem;
+}
+.quiz-option:hover:not(:disabled) { border-color: var(--navy); }
+.quiz-option.correct { border-color: var(--effect); background: #ecfdf5; }
+.quiz-option.incorrect { border-color: var(--inhibit); background: #fef2f2; }
+.quiz-feedback { margin-bottom: 1rem; }
+
+footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 2rem 1rem; }
+
+@media (max-width: 860px) {
+  .pathway-layout, .model-grid { grid-template-columns: 1fr; }
+  #cy { height: 480px; }
+}
+							</style>
+                        </head>
+                        <body>
+                            <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhysioLab – Interactive Physiology Study Hub</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Cytoscape.js for interactive pathway diagrams -->
+  <script src="https://unpkg.com/cytoscape@3.28.1/dist/cytoscape.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>🫀 PhysioLab</h1>
+    <nav aria-label="Main navigation">
+      <button class="tab-btn active" data-tab="home">Home</button>
+      <button class="tab-btn" data-tab="pathways">Pathways</button>
+      <button class="tab-btn" data-tab="models">Models</button>
+      <button class="tab-btn" data-tab="flashcards">Flashcards</button>
+      <button class="tab-btn" data-tab="quiz">Quiz</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="home" class="tab active">
+      <div class="hero">
+        <h2>Learn physiology by exploring it.</h2>
+        <p>Interactive pathways, live models, spaced-repetition flashcards, and self-check quizzes, all in your browser.</p>
+      </div>
+      <div class="card-grid">
+        <div class="feature-card" data-goto="pathways">
+          <h3>🧬 Pathways</h3>
+          <p>Click through signaling cascades and feedback loops. Drag, zoom, and inspect each step.</p>
+        </div>
+        <div class="feature-card" data-goto="models">
+          <h3>📈 Models</h3>
+          <p>Shift the O₂–hemoglobin curve and compute cardiac output, MAP, and resistance.</p>
+        </div>
+        <div class="feature-card" data-goto="flashcards">
+          <h3>🗂️ Flashcards</h3>
+          <p>Leitner-box spaced repetition. Cards you miss come back more often.</p>
+        </div>
+        <div class="feature-card" data-goto="quiz">
+          <h3>✅ Quiz</h3>
+          <p>Test yourself with clinically flavored questions and explanations.</p>
+        </div>
+      </div>
+      <p class="disclaimer">For study purposes only. Verify content with your course materials and instructors. Not medical advice.</p>
+    </section>
+
+    <!-- PATHWAYS -->
+    <section id="pathways" class="tab">
+      <div class="toolbar">
+        <label for="pathway-select">Pathway:</label>
+        <select id="pathway-select"></select>
+        <button id="reset-layout" class="btn">Reset layout</button>
+        <span class="legend">
+          <span class="dot stimulus"></span>Stimulus
+          <span class="dot organ"></span>Organ/Cell
+          <span class="dot hormone"></span>Hormone/Enzyme
+          <span class="dot effect"></span>Effect
+          <span class="line stim"></span>Stimulates
+          <span class="line inhib"></span>Inhibits
+        </span>
+      </div>
+      <div class="pathway-layout">
+        <div id="cy" aria-label="Interactive pathway diagram"></div>
+        <aside id="node-info" aria-live="polite">
+          <h3 id="info-title"></h3>
+          <p id="info-text"></p>
+          <p class="hint">Tip: click a node to highlight its direct connections. Click empty space to reset.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- MODELS -->
+    <section id="models" class="tab">
+      <div class="model-grid">
+        <div class="panel">
+          <h2>Oxygen–Hemoglobin Dissociation Curve</h2>
+          <canvas id="o2-canvas" width="560" height="360" aria-label="Oxygen hemoglobin dissociation curve"></canvas>
+          <div class="controls">
+            <label>Temperature: <strong><span id="temp-val">37.0</span> °C</strong>
+              <input type="range" id="temp" min="34" max="42" step="0.1" value="37" /></label>
+            <label>Blood pH: <strong><span id="ph-val">7.40</span></strong>
+              <input type="range" id="ph" min="7.10" max="7.70" step="0.01" value="7.40" /></label>
+            <label class="checkbox"><input type="checkbox" id="bpg" /> Elevated 2,3-BPG (e.g., high altitude, chronic anemia)</label>
+            <label>PO₂ probe: <strong><span id="po2-val">40</span> mmHg</strong>
+              <input type="range" id="po2" min="0" max="100" step="1" value="40" /></label>
+          </div>
+          <div class="readout" id="o2-readout"></div>
+          <p class="hint">Illustrative model (Hill equation, n ≈ 2.7). Shift coefficients are approximations for teaching, not clinical use.</p>
+        </div>
+
+        <div class="panel">
+          <h2>Cardiovascular Calculator</h2>
+          <form id="cv-form" class="controls">
+            <label>Heart rate (beats/min) <input type="number" id="hr" value="70" min="20" max="250" /></label>
+            <label>Stroke volume (mL) <input type="number" id="sv" value="70" min="10" max="200" /></label>
+            <label>Systolic BP (mmHg) <input type="number" id="sbp" value="120" min="50" max="260" /></label>
+            <label>Diastolic BP (mmHg) <input type="number" id="dbp" value="80" min="20" max="160" /></label>
+          </form>
+          <div class="readout" id="cv-readout"></div>
+          
+        </div>
+      </div>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section id="flashcards" class="tab">
+      <div class="toolbar">
+        <label for="deck-select">Deck:</label>
+        <select id="deck-select"></select>
+        <button id="reset-progress" class="btn btn-secondary">Reset progress</button>
+      </div>
+      <div class="flashcard-area">
+        <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Flashcard, press to flip">
+          <div class="flashcard-inner">
+            <div class="flashcard-front" id="fc-front"></div>
+            <div class="flashcard-back" id="fc-back"></div>
+          </div>
+        </div>
+        <p class="hint">Click the card (or press Space) to flip. Answer in your head <em>before</em> flipping.</p>
+        <div class="fc-buttons">
+          <button id="fc-wrong" class="btn btn-wrong">✗ Missed it</button>
+          <button id="fc-right" class="btn btn-right">✓ Got it</button>
+        </div>
+        <div id="box-stats" class="box-stats"></div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" class="tab">
+      <div class="panel quiz-panel">
+        <div id="quiz-progress" class="quiz-progress"></div>
+        <h2 id="quiz-question"></h2>
+        <div id="quiz-options" class="quiz-options"></div>
+        <div id="quiz-feedback" class="quiz-feedback" aria-live="polite"></div>
+        <button id="quiz-next" class="btn" hidden>Next →</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>PhysioLab · Built for learning · Content should be verified against course materials</footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
+							<script>
+                            	// =====================================================
+// PATHWAYS
+// Node types: stimulus | organ | hormone | effect
+// Edge types: stimulate | inhibit
+// =====================================================
+const PATHWAYS = {
+  raas: {
+    name: "Renin–Angiotensin–Aldosterone System (RAAS)",
+    description:
+      "RAAS restores blood pressure and volume when renal perfusion falls. Renin cleaves angiotensinogen to angiotensin I; ACE converts it to angiotensin II, which drives vasoconstriction, aldosterone and ADH release, and thirst.",
+    roots: ["lowbp", "agt", "ace"],
+    nodes: [
+      { id: "lowbp", label: "↓ Renal perfusion / BP", type: "stimulus",
+        info: "Sensed by juxtaglomerular (JG) cells (decreased afferent arteriole stretch), by the macula densa (decreased NaCl delivery), and via sympathetic β1 stimulation of JG cells." },
+      { id: "renin", label: "Renin (JG cells, kidney)", type: "hormone",
+        info: "An enzyme secreted by juxtaglomerular cells. It cleaves angiotensinogen to angiotensin I. Renin release is the rate-limiting step of RAAS." },
+      { id: "agt", label: "Angiotensinogen (liver)", type: "organ",
+        info: "A plasma protein produced continuously by the liver. It is the substrate for renin." },
+      { id: "angI", label: "Angiotensin I", type: "hormone",
+        info: "A decapeptide with little direct biological activity." },
+      { id: "ace", label: "ACE (pulmonary endothelium)", type: "hormone",
+        info: "Angiotensin-converting enzyme, abundant on lung capillary endothelium. It converts Ang I to Ang II and also degrades bradykinin, which is why ACE inhibitors can cause a dry cough." },
+      { id: "angII", label: "Angiotensin II", type: "hormone",
+        info: "The main effector peptide. It acts on AT1 receptors to cause vasoconstriction, aldosterone release, ADH release, thirst, and increased proximal tubule Na⁺ reabsorption." },
+      { id: "vaso", label: "Arteriolar vasoconstriction", type: "effect",
+        info: "Increases total peripheral resistance and therefore blood pressure." },
+      { id: "aldo", label: "Aldosterone (adrenal zona glomerulosa)", type: "hormone",
+        info: "A mineralocorticoid. It acts on principal cells of the late distal tubule and collecting duct to increase Na⁺ reabsorption (ENaC, Na⁺/K⁺-ATPase) and K⁺ secretion." },
+      { id: "adh", label: "ADH (posterior pituitary)", type: "hormone",
+        info: "Vasopressin. It inserts aquaporin-2 channels into collecting duct principal cells, increasing water reabsorption." },
+      { id: "thirst", label: "Thirst (hypothalamus)", type: "effect",
+        info: "Ang II stimulates hypothalamic thirst centers, increasing water intake." },
+      { id: "reabs", label: "↑ Na⁺ & H₂O reabsorption", type: "effect",
+        info: "Expands extracellular fluid volume." },
+      { id: "bp", label: "↑ Blood volume & BP", type: "effect",
+        info: "Restored perfusion reduces renin release, closing a negative feedback loop." }
+    ],
+    edges: [
+      { source: "lowbp", target: "renin", type: "stimulate" },
+      { source: "renin", target: "angI", type: "stimulate", label: "cleaves" },
+      { source: "agt", target: "angI", type: "stimulate" },
+      { source: "angI", target: "angII", type: "stimulate" },
+      { source: "ace", target: "angII", type: "stimulate", label: "converts" },
+      { source: "angII", target: "vaso", type: "stimulate" },
+      { source: "angII", target: "aldo", type: "stimulate" },
+      { source: "angII", target: "adh", type: "stimulate" },
+      { source: "angII", target: "thirst", type: "stimulate" },
+      { source: "aldo", target: "reabs", type: "stimulate" },
+      { source: "adh", target: "reabs", type: "stimulate" },
+      { source: "vaso", target: "bp", type: "stimulate" },
+      { source: "reabs", target: "bp", type: "stimulate" },
+      { source: "thirst", target: "bp", type: "stimulate" },
+      { source: "bp", target: "renin", type: "inhibit", label: "negative feedback" }
+    ]
+  },
+
+  hpa: {
+    name: "Hypothalamic–Pituitary–Adrenal (HPA) Axis",
+    description:
+      "A classic three-tier endocrine axis. Cortisol feeds back negatively on both the hypothalamus and the anterior pituitary.",
+    roots: ["stress"],
+    nodes: [
+      { id: "stress", label: "Stress / circadian rhythm", type: "stimulus",
+        info: "Physical or psychological stress and the circadian clock (cortisol peaks in the early morning) drive CRH release." },
+      { id: "hypo", label: "Hypothalamus (PVN)", type: "organ",
+        info: "The paraventricular nucleus secretes CRH into the hypophyseal portal system." },
+      { id: "crh", label: "CRH", type: "hormone",
+        info: "Corticotropin-releasing hormone. It stimulates corticotrophs in the anterior pituitary." },
+      { id: "pit", label: "Anterior pituitary", type: "organ",
+        info: "Corticotrophs cleave POMC to produce ACTH (plus MSH and β-endorphin fragments)." },
+      { id: "acth", label: "ACTH", type: "hormone",
+        info: "Adrenocorticotropic hormone. It stimulates the adrenal cortex, mainly the zona fasciculata, to make cortisol." },
+      { id: "adrenal", label: "Adrenal cortex (zona fasciculata)", type: "organ",
+        info: "Synthesizes cortisol from cholesterol." },
+      { id: "cortisol", label: "Cortisol", type: "hormone",
+        info: "A glucocorticoid acting via intracellular receptors that regulate gene transcription." },
+      { id: "effects", label: "↑ Gluconeogenesis, immunosuppression, ↑ vascular sensitivity", type: "effect",
+        info: "Mobilizes energy substrates, suppresses inflammation and immune function, and increases vascular responsiveness to catecholamines." }
+    ],
+    edges: [
+      { source: "stress", target: "hypo", type: "stimulate" },
+      { source: "hypo", target: "crh", type: "stimulate" },
+      { source: "crh", target: "pit", type: "stimulate" },
+      { source: "pit", target: "acth", type: "stimulate" },
+      { source: "acth", target: "adrenal", type: "stimulate" },
+      { source: "adrenal", target: "cortisol", type: "stimulate" },
+      { source: "cortisol", target: "effects", type: "stimulate" },
+      { source: "cortisol", target: "hypo", type: "inhibit", label: "neg. feedback" },
+      { source: "cortisol", target: "pit", type: "inhibit", label: "neg. feedback" }
+    ]
+  },
+
+  glucose: {
+    name: "Blood Glucose Regulation",
+    description:
+      "Insulin and glucagon from the pancreatic islets act in opposition to keep plasma glucose within a narrow range.",
+    roots: ["hiGlu", "loGlu"],
+    nodes: [
+      { id: "hiGlu", label: "↑ Blood glucose (fed state)", type: "stimulus",
+        info: "Glucose enters β cells via GLUT2. Increased ATP closes K-ATP channels, depolarizing the cell. Ca²⁺ influx then triggers insulin exocytosis." },
+      { id: "beta", label: "Pancreatic β cells", type: "organ",
+        info: "Located in the islets of Langerhans. They secrete insulin and C-peptide." },
+      { id: "insulin", label: "Insulin", type: "hormone",
+        info: "Acts on a receptor tyrosine kinase. It is the body's main anabolic hormone." },
+      { id: "uptake", label: "GLUT4 uptake (muscle, adipose)", type: "effect",
+        info: "Insulin triggers translocation of GLUT4 transporters to the plasma membrane." },
+      { id: "store", label: "Glycogenesis, lipogenesis", type: "effect",
+        info: "Glucose is stored as glycogen (liver, muscle) and triglyceride (adipose)." },
+      { id: "loGlu", label: "↓ Blood glucose (fasting)", type: "stimulus",
+        info: "Low glucose (plus low insulin) stimulates α-cell glucagon secretion." },
+      { id: "alpha", label: "Pancreatic α cells", type: "organ",
+        info: "Islet cells that secrete glucagon." },
+      { id: "glucagon", label: "Glucagon", type: "hormone",
+        info: "Acts mainly on the liver via a Gs-coupled receptor, increasing cAMP." },
+      { id: "release", label: "Hepatic glycogenolysis & gluconeogenesis", type: "effect",
+        info: "The liver releases glucose into the blood." },
+      { id: "normo", label: "Normal glucose", type: "effect",
+        info: "Homeostasis maintained." }
+    ],
+    edges: [
+      { source: "hiGlu", target: "beta", type: "stimulate" },
+      { source: "beta", target: "insulin", type: "stimulate" },
+      { source: "insulin", target: "uptake", type: "stimulate" },
+      { source: "insulin", target: "store", type: "stimulate" },
+      { source: "uptake", target: "normo", type: "stimulate" },
+      { source: "store", target: "normo", type: "stimulate" },
+      { source: "loGlu", target: "alpha", type: "stimulate" },
+      { source: "alpha", target: "glucagon", type: "stimulate" },
+      { source: "glucagon", target: "release", type: "stimulate" },
+      { source: "release", target: "normo", type: "stimulate" },
+      { source: "insulin", target: "alpha", type: "inhibit", label: "paracrine" }
+    ]
+  }
+};
+
+// =====================================================
+// FLASHCARDS
+// =====================================================
+const FLASHCARD_DECKS = {
+  cardio: {
+    name: "Cardiovascular",
+    cards: [
+      { front: "Cardiac output formula", back: "CO = HR × SV (about 5 L/min at rest in a typical adult)" },
+      { front: "Frank–Starling mechanism", back: "↑ End-diastolic volume (preload) stretches myocytes, giving a more forceful contraction and ↑ stroke volume (within the physiological range)." },
+      { front: "Normal cardiac pacemaker", back: "The sinoatrial (SA) node in the right atrium" },
+      { front: "Estimating mean arterial pressure", back: "MAP ≈ DBP + ⅓(SBP − DBP)" }
+    ]
+  },
+  renal: {
+    name: "Renal",
+    cards: [
+      { front: "Typical normal GFR", back: "About 125 mL/min (about 180 L/day)" },
+      { front: "Main site of Na⁺ reabsorption", back: "Proximal convoluted tubule (about 65–70% of the filtered load)" },
+      { front: "Mechanism of ADH action", back: "V2 receptor → cAMP → insertion of aquaporin-2 into the apical membrane of collecting duct principal cells → ↑ water reabsorption" },
+      { front: "Aldosterone's renal effects", back: "↑ Na⁺ reabsorption and ↑ K⁺ secretion in principal cells (ENaC, ROMK, Na⁺/K⁺-ATPase); also ↑ H⁺ secretion by α-intercalated cells" }
+    ]
+  },
+  resp: {
+    name: "Respiratory",
+    cards: [
+      { front: "Bohr effect", back: "↑ PCO₂ / ↓ pH lowers hemoglobin's O₂ affinity. The curve shifts right, aiding O₂ unloading in tissues." },
+      { front: "Normal P50 of adult hemoglobin", back: "About 26–27 mmHg (the PO₂ at 50% saturation)" },
+      { front: "Function and source of surfactant", back: "Made by type II pneumocytes. It lowers alveolar surface tension and prevents collapse of small alveoli (law of Laplace)." },
+      { front: "Main chemical drive for ventilation in healthy people", back: "Arterial PCO₂, sensed mostly via H⁺ changes at central chemoreceptors" }
+    ]
+  },
+  endo: {
+    name: "Endocrine",
+    cards: [
+      { front: "Cortisol negative feedback targets", back: "Hypothalamus (↓ CRH) and anterior pituitary (↓ ACTH)" },
+      { front: "Source of insulin", back: "β cells of the pancreatic islets of Langerhans" },
+      { front: "Main hepatic effects of glucagon", back: "↑ Glycogenolysis and ↑ gluconeogenesis (plus ketogenesis)" },
+      { front: "T4 vs T3", back: "The thyroid secretes mostly T4. T3 is more active and is largely formed by peripheral deiodination of T4." }
+    ]
+  }
+};
+
+// =====================================================
+// QUIZ
+// answer = index of correct option
+// =====================================================
+const QUIZ_QUESTIONS = [
+  {
+    q: "Which change shifts the oxygen–hemoglobin dissociation curve to the RIGHT?",
+    options: ["Decreased temperature", "Increased pH", "Increased 2,3-BPG", "Decreased PCO₂"],
+    answer: 2,
+    explain: "A right shift (↓ affinity) is caused by ↑ CO₂, ↑ H⁺ (↓ pH), ↑ temperature, and ↑ 2,3-BPG. All the other options shift the curve left."
+  },
+  {
+    q: "Angiotensin II stimulates aldosterone secretion from which adrenal region?",
+    options: ["Zona glomerulosa", "Zona fasciculata", "Zona reticularis", "Adrenal medulla"],
+    answer: 0,
+    explain: "The zona glomerulosa makes mineralocorticoids (aldosterone). The fasciculata makes glucocorticoids, and the reticularis makes androgens."
+  },
+  {
+    q: "A patient has HR = 70 bpm and SV = 70 mL. What is cardiac output?",
+    options: ["0.49 L/min", "4.9 L/min", "49 L/min", "140 mL/min"],
+    answer: 1,
+    explain: "CO = 70 beats/min × 70 mL/beat = 4,900 mL/min ≈ 4.9 L/min."
+  },
+  {
+    q: "Blood pressure is 120/80 mmHg. What is the estimated MAP?",
+    options: ["100 mmHg", "93 mmHg", "87 mmHg", "80 mmHg"],
+    answer: 1,
+    explain: "MAP ≈ 80 + ⅓(120 − 80) = 80 + 13.3 ≈ 93 mmHg."
+  },
+  {
+    q: "ADH increases water permeability mainly in which nephron segment?",
+    options: ["Proximal tubule", "Descending loop of Henle", "Thick ascending limb", "Collecting duct"],
+    answer: 3,
+    explain: "ADH acts on V2 receptors in collecting duct principal cells, inserting aquaporin-2 channels."
+  },
+  {
+    q: "A patient on long-term high-dose prednisone (an exogenous glucocorticoid) would most likely have:",
+    options: ["↑ CRH", "↑ ACTH", "↓ ACTH", "↑ endogenous adrenal cortisol output"],
+    answer: 2,
+    explain: "Exogenous glucocorticoids suppress CRH and ACTH by negative feedback. Over time this can cause adrenal atrophy, which is why abrupt withdrawal is dangerous."
+  },
+  {
+    q: "Where is most angiotensin-converting enzyme (ACE) found?",
+    options: ["Hepatocytes", "Pulmonary capillary endothelium", "Juxtaglomerular cells", "Adrenal cortex"],
+    answer: 1,
+    explain: "ACE is abundant on pulmonary capillary endothelium, where it converts Ang I to Ang II and inactivates bradykinin."
+  }
+];
+
+// =====================================================
+// TAB NAVIGATION
+// =====================================================
+let pathwaysInitialized = false;
+
+function showTab(id) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.id === id));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+
+  // Cytoscape needs a visible container to measure size, so init lazily
+  if (id === "pathways") {
+    if (!pathwaysInitialized) { initPathways(); pathwaysInitialized = true; }
+    else if (cy) { cy.resize(); cy.fit(undefined, 30); }
+  }
+  if (id === "models") drawO2Curve();
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn =>
+  btn.addEventListener("click", () => showTab(btn.dataset.tab))
+);
+document.querySelectorAll(".feature-card").forEach(card =>
+  card.addEventListener("click", () => showTab(card.dataset.goto))
+);
+
+// =====================================================
+// PATHWAYS (Cytoscape.js)
+// =====================================================
+let cy = null;
+
+const CY_STYLE = [
+  {
+    selector: "node",
+    style: {
+      "label": "data(label)",
+      "shape": "round-rectangle",
+      "width": 150,
+      "height": 56,
+      "text-wrap": "wrap",
+      "text-max-width": 135,
+      "text-valign": "center",
+      "text-halign": "center",
+      "font-size": 11,
+      "color": "#fff",
+      "background-color": "#6b7280",
+      "border-width": 2,
+      "border-color": "#fff"
+    }
+  },
+  { selector: 'node[type="stimulus"]', style: { "background-color": "#f59e0b" } },
+  { selector: 'node[type="organ"]',    style: { "background-color": "#3b82f6" } },
+  { selector: 'node[type="hormone"]',  style: { "background-color": "#8b5cf6" } },
+  { selector: 'node[type="effect"]',   style: { "background-color": "#10b981" } },
+  {
+    selector: "edge",
+    style: {
+      "width": 2.5,
+      "curve-style": "bezier",
+      "line-color": "#374151",
+      "target-arrow-color": "#374151",
+      "target-arrow-shape": "triangle",
+      "label": "data(label)",
+      "font-size": 9,
+      "text-rotation": "autorotate",
+      "text-background-color": "#fff",
+      "text-background-opacity": 1,
+      "text-background-padding": 2
+    }
+  },
+  {
+    selector: 'edge[type="inhibit"]',
+    style: {
+      "line-color": "#dc2626",
+      "target-arrow-color": "#dc2626",
+      "target-arrow-shape": "tee",
+      "line-style": "dashed"
+    }
+  },
+  { selector: ".faded", style: { "opacity": 0.15 } },
+  { selector: "node.highlighted", style: { "border-color": "#0c234b", "border-width": 4 } }
+];
+
+function initPathways() {
+  const select = document.getElementById("pathway-select");
+  Object.entries(PATHWAYS).forEach(([key, p]) => {
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = p.name;
+    select.appendChild(opt);
+  });
+  select.addEventListener("change", () => loadPathway(select.value));
+  document.getElementById("reset-layout").addEventListener("click", () => loadPathway(select.value));
+  loadPathway(select.value);
+}
+
+function showInfo(title, text) {
+  // textContent (not innerHTML) prevents script injection from content
+  document.getElementById("info-title").textContent = title;
+  document.getElementById("info-text").textContent = text;
+}
+
+function loadPathway(key) {
+  const p = PATHWAYS[key];
+  const elements = [
+    ...p.nodes.map(n => ({ data: { ...n } })),
+    ...p.edges.map((e, i) => ({ data: { id: `e${i}`, label: "", ...e } }))
+  ];
+
+  if (cy) cy.destroy();
+
+  cy = cytoscape({
+    container: document.getElementById("cy"),
+    elements,
+    style: CY_STYLE,
+    layout: {
+      name: "breadthfirst",
+      directed: true,
+      roots: p.roots.map(r => "#" + r).join(","),
+      spacingFactor: 1.15,
+      padding: 30
+    },
+    wheelSensitivity: 0.2
+  });
+
+  showInfo(p.name, p.description);
+
+  cy.on("tap", "node", evt => {
+    const node = evt.target;
+    showInfo(node.data("label"), node.data("info"));
+    cy.elements().removeClass("faded highlighted");
+    const neighborhood = node.closedNeighborhood();
+    cy.elements().not(neighborhood).addClass("faded");
+    node.addClass("highlighted");
+  });
+
+  cy.on("tap", evt => {
+    if (evt.target === cy) {
+      cy.elements().removeClass("faded highlighted");
+      showInfo(p.name, p.description);
+    }
+  });
+}
+
+// =====================================================
+// MODEL 1: OXYGEN–HEMOGLOBIN DISSOCIATION CURVE
+// =====================================================
+const P50_NORMAL = 26.8; // mmHg
+const HILL_N = 2.7;
+
+const tempEl = document.getElementById("temp");
+const phEl = document.getElementById("ph");
+const bpgEl = document.getElementById("bpg");
+const po2El = document.getElementById("po2");
+
+function saturation(po2, p50) {
+  if (po2 <= 0) return 0;
+  const a = Math.pow(po2, HILL_N);
+  return 100 * a / (a + Math.pow(p50, HILL_N));
+}
+
+function currentP50() {
+  const T = parseFloat(tempEl.value);
+  const pH = parseFloat(phEl.value);
+  // Approximate teaching coefficients:
+  //   Bohr effect: Δlog10(P50)/ΔpH ≈ -0.48
+  //   Temperature: Δlog10(P50)/Δ°C ≈ +0.024
+  let logShift = 0.024 * (T - 37) - 0.48 * (pH - 7.4);
+  let p50 = P50_NORMAL * Math.pow(10, logShift);
+  if (bpgEl.checked) p50 *= 1.15; // illustrative right shift
+  return p50;
+}
+
+function drawO2Curve() {
+  const canvas = document.getElementById("o2-canvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const m = { left: 55, right: 20, top: 20, bottom: 45 };
+  const plotW = W - m.left - m.right, plotH = H - m.top - m.bottom;
+  const xMax = 100; // mmHg
+  const x = po2 => m.left + (po2 / xMax) * plotW;
+  const y = sat => m.top + plotH - (sat / 100) * plotH;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid + axes
+  ctx.strokeStyle = "#e5e7eb";
+  ctx.fillStyle = "#6b7280";
+  ctx.font = "12px system-ui";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 10; i++) {
+    const gx = x(i * 10), gy = y(i * 10);
+    ctx.beginPath(); ctx.moveTo(gx, m.top); ctx.lineTo(gx, m.top + plotH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(m.left, gy); ctx.lineTo(m.left + plotW, gy); ctx.stroke();
+    ctx.textAlign = "center"; ctx.fillText(i * 10, gx, m.top + plotH + 16);
+    ctx.textAlign = "right"; ctx.fillText(i * 10, m.left - 6, gy + 4);
+  }
+  ctx.fillStyle = "#1f2937";
+  ctx.textAlign = "center";
+  ctx.fillText("PO₂ (mmHg)", m.left + plotW / 2, H - 8);
+  ctx.save();
+  ctx.translate(15, m.top + plotH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText("Hb O₂ saturation (%)", 0, 0);
+  ctx.restore();
+
+  // Reference curve (normal)
+  plotCurve(ctx, x, y, P50_NORMAL, "#9ca3af", [6, 4]);
+
+  // Current curve
+  const p50 = currentP50();
+  plotCurve(ctx, x, y, p50, "#ab0520", []);
+
+  // PO2 probe
+  const po2 = parseFloat(po2El.value);
+  const s = saturation(po2, p50);
+  ctx.strokeStyle = "#0c234b";
+  ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(x(po2), y(0)); ctx.lineTo(x(po2), y(s)); ctx.lineTo(x(0), y(s)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#0c234b";
+  ctx.beginPath(); ctx.arc(x(po2), y(s), 5, 0, Math.PI * 2); ctx.fill();
+
+  // Legend
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#9ca3af"; ctx.fillText("— — Normal (P50 = 26.8)", m.left + plotW - 175, m.top + plotH - 30);
+  ctx.fillStyle = "#ab0520"; ctx.fillText(`—— Current (P50 = ${p50.toFixed(1)})`, m.left + plotW - 175, m.top + plotH - 12);
+
+  // Readout
+  const shift = p50 > P50_NORMAL + 0.3 ? "RIGHT shift (↓ affinity → easier O₂ unloading)"
+              : p50 < P50_NORMAL - 0.3 ? "LEFT shift (↑ affinity → O₂ held more tightly)"
+              : "No significant shift";
+  document.getElementById("o2-readout").innerHTML =
+    `<strong>P50:</strong> ${p50.toFixed(1)} mmHg · <strong>${shift}</strong><br>
+     <strong>SO₂ at ${po2} mmHg:</strong> ${s.toFixed(1)}%`;
+}
+
+function plotCurve(ctx, x, y, p50, color, dash) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  for (let p = 0; p <= 100; p += 0.5) {
+    const px = x(p), py = y(saturation(p, p50));
+    p === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function updateO2Labels() {
+  document.getElementById("temp-val").textContent = parseFloat(tempEl.value).toFixed(1);
+  document.getElementById("ph-val").textContent = parseFloat(phEl.value).toFixed(2);
+  document.getElementById("po2-val").textContent = po2El.value;
+  drawO2Curve();
+}
+[tempEl, phEl, po2El, bpgEl].forEach(el => el.addEventListener("input", updateO2Labels));
+
+// =====================================================
+// MODEL 2: CARDIOVASCULAR CALCULATOR
+// =====================================================
+function updateCV() {
+  const hr = parseFloat(document.getElementById("hr").value);
+  const sv = parseFloat(document.getElementById("sv").value);
+  const sbp = parseFloat(document.getElementById("sbp").value);
+  const dbp = parseFloat(document.getElementById("dbp").value);
+  const out = document.getElementById("cv-readout");
+
+  if ([hr, sv, sbp, dbp].some(v => isNaN(v) || v <= 0)) {
+    out.textContent = "Please enter positive values for all fields.";
+    return;
+  }
+  if (dbp >= sbp) {
+    out.textContent = "Diastolic pressure must be lower than systolic pressure.";
+    return;
+  }
+
+  const co = (hr * sv) / 1000;            // L/min
+  const pp = sbp - dbp;                   // pulse pressure
+  const map = dbp + pp / 3;               // mmHg
+  const tpr = map / co;                   // mmHg·min/L (assumes CVP ≈ 0)
+
+  out.innerHTML = `
+    <strong>Cardiac output:</strong> ${co.toFixed(2)} L/min<br>
+    <strong>Pulse pressure:</strong> ${pp.toFixed(0)} mmHg<br>
+    <strong>Mean arterial pressure:</strong> ${map.toFixed(1)} mmHg<br>
+    <strong>Total peripheral resistance:</strong> ${tpr.toFixed(1)} mmHg·min/L
+    (≈ ${(tpr * 80).toFixed(0)} dyn·s·cm⁻⁵)`;
+}
+document.getElementById("cv-form").addEventListener("input", updateCV);
+
+// =====================================================
+// FLASHCARDS (Leitner spaced repetition)
+// Box 1 = new/missed (shown most often) ... Box 5 = mastered
+// =====================================================
+const FC_STORAGE_KEY = "physiolab-flashcards-v1";
+let fcProgress = loadProgress();
+let currentDeck = null;
+let currentCard = null;
+
+function loadProgress() {
+  try { return JSON.parse(localStorage.getItem(FC_STORAGE_KEY)) || {}; }
+  catch { return {}; }
+}
+function saveProgress() {
+  localStorage.setItem(FC_STORAGE_KEY, JSON.stringify(fcProgress));
+}
+function cardId(deckKey, index) { return `${deckKey}-${index}`; }
+function getBox(id) { return fcProgress[id] || 1; }
+
+function initFlashcards() {
+  const select = document.getElementById("deck-select");
+  Object.entries(FLASHCARD_DECKS).forEach(([key, deck]) => {
+    const opt = document.createElement("option");
+    opt.value = key;
+    opt.textContent = `${deck.name} (${deck.cards.length})`;
+    select.appendChild(opt);
+  });
+  select.addEventListener("change", () => { currentDeck = select.value; nextCard(); });
+
+  const card = document.getElementById("flashcard");
+  card.addEventListener("click", flipCard);
+  card.addEventListener("keydown", e => {
+    if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); flipCard(); }
+  });
+
+  document.getElementById("fc-right").addEventListener("click", () => grade(true));
+  document.getElementById("fc-wrong").addEventListener("click", () => grade(false));
+  document.getElementById("reset-progress").addEventListener("click", () => {
+    if (confirm("Reset all flashcard progress?")) {
+      fcProgress = {}; saveProgress(); nextCard();
+    }
+  });
+
+  currentDeck = select.value;
+  nextCard();
+}
+
+function flipCard() {
+  document.getElementById("flashcard").classList.toggle("flipped");
+}
+
+function nextCard() {
+  const cards = FLASHCARD_DECKS[currentDeck].cards.map((c, i) => ({ ...c, id: cardId(currentDeck, i) }));
+
+  // Prefer the lowest box; avoid repeating the same card back-to-back when possible
+  const minBox = Math.min(...cards.map(c => getBox(c.id)));
+  let pool = cards.filter(c => getBox(c.id) === minBox);
+  if (pool.length > 1 && currentCard) pool = pool.filter(c => c.id !== currentCard.id);
+  currentCard = pool[Math.floor(Math.random() * pool.length)];
+
+  document.getElementById("flashcard").classList.remove("flipped");
+  // Delay content swap slightly so the back isn't visible mid-flip
+  setTimeout(() => {
+    document.getElementById("fc-front").textContent = currentCard.front;
+    document.getElementById("fc-back").textContent = currentCard.back;
+  }, 150);
+  renderBoxStats(cards);
+}
+
+function grade(correct) {
+  const box = getBox(currentCard.id);
+  fcProgress[currentCard.id] = correct ? Math.min(box + 1, 5) : 1;
+  saveProgress();
+  nextCard();
+}
+
+function renderBoxStats(cards) {
+  const counts = [0, 0, 0, 0, 0];
+  cards.forEach(c => counts[getBox(c.id) - 1]++);
+  const labels = ["New/Missed", "Learning", "Familiar", "Strong", "Mastered"];
+  const container = document.getElementById("box-stats");
+  container.innerHTML = "";
+  counts.forEach((n, i) => {
+    const pill = document.createElement("span");
+    pill.className = "box-pill";
+    pill.textContent = `Box ${i + 1} · ${labels[i]}: ${n}`;
+    container.appendChild(pill);
+  });
+}
+
+// =====================================================
+// QUIZ
+// =====================================================
+let quizOrder = [];
+let quizIndex = 0;
+let quizScore = 0;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  quizOrder = shuffle(QUIZ_QUESTIONS);
+  quizIndex = 0;
+  quizScore = 0;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const qEl = document.getElementById("quiz-question");
+  const optsEl = document.getElementById("quiz-options");
+  const fbEl = document.getElementById("quiz-feedback");
+  const nextBtn = document.getElementById("quiz-next");
+  const progEl = document.getElementById("quiz-progress");
+
+  fbEl.textContent = "";
+  optsEl.innerHTML = "";
+  nextBtn.hidden = true;
+
+  if (quizIndex >= quizOrder.length) {
+    progEl.textContent = "Quiz complete";
+    qEl.textContent = `You scored ${quizScore} / ${quizOrder.length} (${Math.round(100 * quizScore / quizOrder.length)}%)`;
+    const restart = document.createElement("button");
+    restart.className = "btn";
+    restart.textContent = "Retake quiz";
+    restart.addEventListener("click", startQuiz);
+    optsEl.appendChild(restart);
+    return;
+  }
+
+  const item = quizOrder[quizIndex];
+  progEl.textContent = `Question ${quizIndex + 1} of ${quizOrder.length} · Score: ${quizScore}`;
+  qEl.textContent = item.q;
+
+  item.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "quiz-option";
+    btn.textContent = opt;
+    btn.addEventListener("click", () => answer(i));
+    optsEl.appendChild(btn);
+  });
+}
+
+function answer(choice) {
+  const item = quizOrder[quizIndex];
+  const buttons = document.querySelectorAll(".quiz-option");
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.answer) b.classList.add("correct");
+    else if (i === choice) b.classList.add("incorrect");
+  });
+
+  const correct = choice === item.answer;
+  if (correct) quizScore++;
+  const fb = document.getElementById("quiz-feedback");
+  fb.innerHTML = "";
+  const strong = document.createElement("strong");
+  strong.textContent = correct ? "✓ Correct. " : "✗ Not quite. ";
+  fb.appendChild(strong);
+  fb.appendChild(document.createTextNode(item.explain));
+
+  const nextBtn = document.getElementById("quiz-next");
+  nextBtn.hidden = false;
+  nextBtn.focus();
+}
+
+document.getElementById("quiz-next").addEventListener("click", () => {
+  quizIndex++;
+  renderQuestion();
+});
+
+// =====================================================
+// INIT
+// =====================================================
+initFlashcards();
+startQuiz();
+updateO2Labels();
+updateCV();
+							</script>
+                        </body>
+                        </html>
+                    
